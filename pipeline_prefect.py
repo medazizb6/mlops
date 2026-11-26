@@ -161,3 +161,4 @@ if __name__ == "__main__":
     parser.add_argument("--flow", required=True, choices=FLOWS.keys())
     args = parser.parse_args()
     FLOWS[args.flow]()
+REPO_URL = "https://github.com/medazizb6/mlops"
