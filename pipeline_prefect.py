@@ -21,7 +21,7 @@ from model_pipeline import (
 CHEMIN_DATA = "Churn_Modelling.csv"
 CHEMIN_MODELE = "models/model.joblib"
 FICHIERS_CODE = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
-REPO_URL = "https://github.com/VOTRE_NOM/VOTRE_REPO.git"  # à remplacer
+REPO_URL = "https://github.com/medazizb6/mlops"
 
 
 # ---------- Tasks : dépendances et code ----------
@@ -108,6 +108,17 @@ def predire(modele, donnees):
     return predictions
 
 
+# ---------- Task : API ----------
+
+@task(name="lancer_api")
+def lancer_api():
+    """Lance l'API FastAPI (app.py) avec uvicorn."""
+    subprocess.run(
+        [sys.executable, "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"],
+        check=True,
+    )
+
+
 # ---------- Flows ----------
 
 @flow(name="code")
@@ -149,11 +160,18 @@ def flow_evaluate():
     predire(modele, donnees)
 
 
+@flow(name="api")
+def flow_api():
+    """Lancement de l'API FastAPI."""
+    lancer_api()
+
+
 FLOWS = {
     "all": flow_all,
     "code": flow_code,
     "entrainement": flow_entrainement,
     "evaluate": flow_evaluate,
+    "api": flow_api,
 }
 
 if __name__ == "__main__":
@@ -161,4 +179,3 @@ if __name__ == "__main__":
     parser.add_argument("--flow", required=True, choices=FLOWS.keys())
     args = parser.parse_args()
     FLOWS[args.flow]()
-REPO_URL = "https://github.com/medazizb6/mlops"
